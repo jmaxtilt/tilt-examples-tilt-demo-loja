@@ -9,7 +9,7 @@ export const CATALOGO = [
   {
     sku: "CAM-01",
     nome: "Camiseta Heavyweight Algodão",
-    preco_centavos: 5990,
+    preco_centavos: 5391,
     categoria: "Vestuário",
     badge: "Mais vendido",
     destaque: true,
@@ -27,7 +27,7 @@ export const CATALOGO = [
   {
     sku: "CAN-02",
     nome: "Caneca Cerâmica Artesanal",
-    preco_centavos: 3450,
+    preco_centavos: 3105,
     categoria: "Casa & Escritório",
     badge: "Edição Estúdio",
     destaque: true,
@@ -45,7 +45,7 @@ export const CATALOGO = [
   {
     sku: "BON-03",
     nome: "Boné Sarja Estruturado",
-    preco_centavos: 7900,
+    preco_centavos: 7110,
     categoria: "Vestuário",
     badge: "Essencial",
     destaque: false,
@@ -63,7 +63,7 @@ export const CATALOGO = [
   {
     sku: "MOC-04",
     nome: "Mochila Urbana Impermeável",
-    preco_centavos: 12900,
+    preco_centavos: 11610,
     categoria: "Acessórios",
     badge: "Destaque",
     destaque: true,
@@ -81,7 +81,7 @@ export const CATALOGO = [
   {
     sku: "CAD-05",
     nome: "Caderno Linho Pontilhado A5",
-    preco_centavos: 4490,
+    preco_centavos: 4041,
     categoria: "Casa & Escritório",
     badge: "Novo",
     destaque: false,
@@ -99,7 +99,7 @@ export const CATALOGO = [
   {
     sku: "GAR-06",
     nome: "Garrafa Térmica Inox 600ml",
-    preco_centavos: 8990,
+    preco_centavos: 8091,
     categoria: "Acessórios",
     badge: "Novo",
     destaque: true,

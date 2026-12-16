@@ -15,22 +15,22 @@ fn catalogo() -> Vec<Produto> {
         Produto {
             sku: "CAM-01".into(),
             nome: "Camiseta".into(),
-            preco_centavos: 5990,
+            preco_centavos: 5391,
         },
         Produto {
             sku: "CAN-02".into(),
             nome: "Caneca".into(),
-            preco_centavos: 3450,
+            preco_centavos: 3105,
         },
         Produto {
             sku: "BON-03".into(),
             nome: "Bone".into(),
-            preco_centavos: 7900,
+            preco_centavos: 7110,
         },
         Produto {
             sku: "MOC-04".into(),
             nome: "Mochila".into(),
-            preco_centavos: 12900,
+            preco_centavos: 11610,
         },
     ]
 }
@@ -62,14 +62,14 @@ fn auto_teste() -> i32 {
     let mut falhas = 0;
     let casos: Vec<CasoTeste<'_>> = vec![
         ("carrinho vazio", vec![], 0),
-        ("uma camiseta", vec![("CAM-01".into(), 1)], 5990),
+        ("uma camiseta", vec![("CAM-01".into(), 1)], 5391),
         (
             "duas canecas e um bone",
             vec![("CAN-02".into(), 2), ("BON-03".into(), 1)],
-            14800,
+            13320,
         ),
         ("sku inexistente vale zero", vec![("XXX-99".into(), 3)], 0),
-        ("uma mochila", vec![("MOC-04".into(), 1)], 12900),
+        ("uma mochila", vec![("MOC-04".into(), 1)], 11610),
     ];
     for (nome, itens, esperado) in casos {
         let obtido = total(&itens);

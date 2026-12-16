@@ -19,10 +19,12 @@ const casos = [
   }],
   ["catalogo mantem SKUs e precos base", () => {
     const mapa = new Map(CATALOGO.map((p) => [p.sku, p]));
-    assert.equal(mapa.get("CAM-01")?.preco_centavos, 5990);
-    assert.equal(mapa.get("CAN-02")?.preco_centavos, 3450);
-    assert.equal(mapa.get("BON-03")?.preco_centavos, 7900);
-    assert.equal(mapa.get("MOC-04")?.preco_centavos, 12900);
+    assert.equal(mapa.get("CAM-01")?.preco_centavos, 5391);
+    assert.equal(mapa.get("CAN-02")?.preco_centavos, 3105);
+    assert.equal(mapa.get("BON-03")?.preco_centavos, 7110);
+    assert.equal(mapa.get("MOC-04")?.preco_centavos, 11610);
+    assert.equal(mapa.get("CAD-05")?.preco_centavos, 4041);
+    assert.equal(mapa.get("GAR-06")?.preco_centavos, 8091);
     for (const prod of CATALOGO) {
       assert.ok(CATEGORIAS.includes(prod.categoria), `Categoria inválida: ${prod.categoria}`);
       assert.ok(prod.descricao.length > 20, `Descrição curta em ${prod.sku}`);
