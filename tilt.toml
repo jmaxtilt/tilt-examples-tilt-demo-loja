@@ -1,13 +1,8 @@
-# Receita de CI/CD da Loja, variante para publicar numa MÁQUINA DA ZADA
-RA (a mesma receita da demo-loja).
-# Publica na máquina "Zadara GPU 01" (grade da conta, hml), no endereço
- http://38.226.131.187. A etapa "publicar" só roda nela e falha ao abri
-r se ela não estiver na grade
-# da conta. A porta 80 da máquina precisa estar livre e liberada no fir
-ewall.
+# Receita de CI/CD da Loja para a demo da Zadara.
+# Publica na maquina "Zadara GPU 01", em http://38.226.131.187.
+# A porta 80 dela precisa estar livre e liberada.
 # Etapas sem `depende_de` comecam JUNTAS, em maquinas diferentes.
-# `titulo` e `descricao` sao o que a tela mostra -- o nome e o identifi
-cador.
+# `titulo` e `descricao` sao o que a tela mostra -- o nome e o identificador.
 
 [cartucho]
 id     = "demo-loja"
@@ -29,16 +24,15 @@ max_arquivos      = 1
 max_arquivo_bytes = 1048576
 max_lote_bytes    = 1048576
 
-# Um push na branch `zadara` dispara a rodada pelo webhook do GitHub (S
--0265). Sem isto, so "rode agora" e a API.
+# Um push na branch `zadara` dispara a rodada pelo webhook do GitHub.
+# Sem isto, so "rode agora" e a API.
 [pipeline]
 gatilho = { push = "zadara" }
 
 [[pipeline.etapa]]
 nome       = "build-backend"
 titulo     = "Compilar o backend (Rust)"
-descricao  = "Constrói a imagem da API da loja com cargo, em dois estág
-ios."
+descricao  = "Constrói a imagem da API da loja com cargo, em dois estágios."
 tool       = "container"
 acao       = "build"
 dockerfile = "backend/Dockerfile"
@@ -56,8 +50,7 @@ contexto   = "frontend"
 [[pipeline.etapa]]
 nome       = "teste-backend"
 titulo     = "Testar a API"
-descricao  = "Roda o auto-teste da API dentro da imagem recém-construíd
-a."
+descricao  = "Roda o auto-teste da API dentro da imagem recém-construída."
 depende_de = ["build-backend"]
 tool       = "container"
 acao       = "run"
@@ -67,8 +60,7 @@ comando    = ["/app/loja-api", "--auto-teste"]
 [[pipeline.etapa]]
 nome       = "teste-frontend"
 titulo     = "Testar o carrinho"
-descricao  = "Executa os testes do carrinho de compras na imagem do fro
-ntend."
+descricao  = "Executa os testes do carrinho de compras na imagem do frontend."
 depende_de = ["build-frontend"]
 tool       = "container"
 acao       = "run"
