@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { formataCentavos, paginaProdutos, somaCarrinho } from "./src/carrinho.mjs";
+import { CATALOGO, CATEGORIAS } from "./src/catalogo.mjs";
+import { escapeHtml, formataCentavos, paginaProdutos, somaCarrinho } from "./src/carrinho.mjs";
 
 const casos = [
   ["formata centavos", () => assert.equal(formataCentavos(5990), "R$ 59,90")],
@@ -12,7 +13,33 @@ const casos = [
     assert.match(html, /data-sku="CAM-01"/);
     assert.match(html, /R\$ 59,90/);
   }],
+  ["escapeHtml protege contra XSS", () => {
+    const escaped = escapeHtml('<script>"alert"</script>');
+    assert.equal(escaped, "&lt;script&gt;&quot;alert&quot;&lt;/script&gt;");
+  }],
+  ["catalogo mantem SKUs e precos base", () => {
+    const mapa = new Map(CATALOGO.map((p) => [p.sku, p]));
+    assert.equal(mapa.get("CAM-01")?.preco_centavos, 5990);
+    assert.equal(mapa.get("CAN-02")?.preco_centavos, 3450);
+    assert.equal(mapa.get("BON-03")?.preco_centavos, 7900);
+    assert.equal(mapa.get("MOC-04")?.preco_centavos, 12900);
+    for (const prod of CATALOGO) {
+      assert.ok(CATEGORIAS.includes(prod.categoria), `Categoria inválida: ${prod.categoria}`);
+      assert.ok(prod.descricao.length > 20, `Descrição curta em ${prod.sku}`);
+      assert.ok(prod.imagem.startsWith("/assets/"), `Imagem inválida em ${prod.sku}`);
+    }
+  }],
+  ["pagina completa possui banner, categorias e modais", () => {
+    const html = paginaProdutos(CATALOGO);
+    assert.match(html, /hero-banner\.jpg/);
+    assert.match(html, /fetchpriority="high"/);
+    assert.match(html, /<dialog id="modal-produto"[^>]*closedby="any"/);
+    assert.match(html, /<dialog id="modal-carrinho"[^>]*closedby="any"/);
+    assert.match(html, /Vestuário/);
+    assert.match(html, /Acessórios/);
+  }],
 ];
+
 let falhas = 0;
 for (const [nome, fn] of casos) {
   try { fn(); console.log(`ok   ${nome}`); } catch (e) { falhas++; console.log(`FALHA ${nome}: ${e.message}`); }
