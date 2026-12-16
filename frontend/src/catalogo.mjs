@@ -1,3 +1,9 @@
+export const DESCONTO_PROMOCAO_PCT = 10;
+
+export function aplicarDesconto(precoCentavos, descontoPct = DESCONTO_PROMOCAO_PCT) {
+  return Math.round((precoCentavos * (100 - descontoPct)) / 100);
+}
+
 export const CATEGORIAS = [
   "Todos",
   "Vestuário",
@@ -5,7 +11,7 @@ export const CATEGORIAS = [
   "Casa & Escritório",
 ];
 
-export const CATALOGO = [
+const CATALOGO_BASE = [
   {
     sku: "CAM-01",
     nome: "Camiseta Heavyweight Algodão",
@@ -115,3 +121,10 @@ export const CATALOGO = [
     ],
   },
 ];
+
+export const CATALOGO = CATALOGO_BASE.map((produto) => ({
+  ...produto,
+  preco_original_centavos: produto.preco_centavos,
+  preco_centavos: aplicarDesconto(produto.preco_centavos),
+  desconto_percentual: DESCONTO_PROMOCAO_PCT,
+}));

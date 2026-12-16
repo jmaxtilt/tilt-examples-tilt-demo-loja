@@ -37,6 +37,22 @@ function renderCardProduto(p) {
     .map((s) => `<span class="spec-chip">${escapeHtml(s.valor)}</span>`)
     .join("");
 
+  const temPromocao =
+    Number.isFinite(p.preco_original_centavos) && p.preco_original_centavos > p.preco_centavos;
+  const descontoPct =
+    p.desconto_percentual ??
+    (temPromocao
+      ? Math.round(((p.preco_original_centavos - p.preco_centavos) / p.preco_original_centavos) * 100)
+      : 0);
+  const precoHtml = temPromocao
+    ? `<span class="card-price-label">Promoção <span class="promo-tag">-${descontoPct}%</span></span>
+            <div class="card-price-row">
+              <s class="card-price-old">${formataCentavos(p.preco_original_centavos)}</s>
+              <strong class="card-price card-price-promo">${formataCentavos(p.preco_centavos)}</strong>
+            </div>`
+    : `<span class="card-price-label">À vista</span>
+            <strong class="card-price">${formataCentavos(p.preco_centavos)}</strong>`;
+
   return `
       <article class="card" data-sku="${sku}" data-categoria="${categoria}">
         <div class="card-media">
@@ -54,8 +70,7 @@ function renderCardProduto(p) {
         </div>
         <div class="card-footer">
           <div class="card-price-wrap">
-            <span class="card-price-label">À vista</span>
-            <strong class="card-price">${formataCentavos(p.preco_centavos)}</strong>
+            ${precoHtml}
           </div>
           <div class="card-actions">
             <button type="button" class="btn btn-ghost btn-sm" data-action="detalhes" data-sku="${sku}">
@@ -708,6 +723,36 @@ export function paginaProdutos(produtos) {
       letter-spacing: -0.01em;
     }
 
+    .card-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .card-price-old {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-price-promo {
+      color: var(--accent);
+    }
+
+    .promo-tag {
+      display: inline-block;
+      margin-inline-start: 0.25rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      vertical-align: middle;
+    }
+
     .card-actions {
       display: flex;
       align-items: center;
@@ -1113,7 +1158,7 @@ export function paginaProdutos(produtos) {
 </head>
 <body>
   <div class="topbar">
-    Frete grátis para todo o Brasil em pedidos acima de <strong>R$ 199,00</strong> · Catálogo estático 2026
+    <strong>Promoção especial:</strong> 10% OFF em todos os produtos · Frete grátis para todo o Brasil acima de <strong>R$ 199,00</strong>
   </div>
 
   <header class="site-header">
@@ -1161,7 +1206,7 @@ export function paginaProdutos(produtos) {
         />
         <div class="hero-scrim" aria-hidden="true"></div>
         <div class="hero-content">
-          <span class="hero-eyebrow">Coleção Estúdio 2026</span>
+          <span class="hero-eyebrow">Promoção · 10% OFF em toda a loja</span>
           <h1>Objetos essenciais feitos para durar.</h1>
           <p>
             Vestuário em algodão encorpado, cerâmica artesanal e acessórios urbanos com estética atemporal e transparência no valor.
@@ -1318,8 +1363,11 @@ export function paginaProdutos(produtos) {
         <dl id="modal-specs" class="spec-list"></dl>
         <div class="card-footer" style="padding: 0.75rem 0 0; border-block-start: 0;">
           <div>
-            <span class="card-price-label">Preço unitário</span>
-            <strong id="modal-preco" class="card-price"></strong>
+            <span class="card-price-label">Preço unitário <span id="modal-promo-tag" class="promo-tag" hidden></span></span>
+            <div class="card-price-row">
+              <s id="modal-preco-old" class="card-price-old" hidden></s>
+              <strong id="modal-preco" class="card-price"></strong>
+            </div>
           </div>
           <button type="button" id="modal-btn-adicionar" class="btn btn-primary">Adicionar ao carrinho</button>
         </div>
@@ -1528,7 +1576,23 @@ export function paginaProdutos(produtos) {
       document.getElementById("modal-sku").textContent = prod.sku;
       document.getElementById("modal-produto-titulo").textContent = prod.nome;
       document.getElementById("modal-desc").textContent = prod.descricao ?? prod.resumo ?? "";
-      document.getElementById("modal-preco").textContent = formataCentavos(prod.preco_centavos);
+      const precoEl = document.getElementById("modal-preco");
+      const precoOldEl = document.getElementById("modal-preco-old");
+      const promoTagEl = document.getElementById("modal-promo-tag");
+      const temPromocao =
+        Number.isFinite(prod.preco_original_centavos) && prod.preco_original_centavos > prod.preco_centavos;
+      precoEl.textContent = formataCentavos(prod.preco_centavos);
+      precoEl.classList.toggle("card-price-promo", temPromocao);
+      if (temPromocao) {
+        const pct = prod.desconto_percentual ?? Math.round(((prod.preco_original_centavos - prod.preco_centavos) / prod.preco_original_centavos) * 100);
+        precoOldEl.textContent = formataCentavos(prod.preco_original_centavos);
+        precoOldEl.hidden = false;
+        promoTagEl.textContent = "-" + pct + "%";
+        promoTagEl.hidden = false;
+      } else {
+        precoOldEl.hidden = true;
+        promoTagEl.hidden = true;
+      }
 
       const specsEl = document.getElementById("modal-specs");
       specsEl.replaceChildren();
