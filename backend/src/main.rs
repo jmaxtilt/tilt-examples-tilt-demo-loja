@@ -3,35 +3,35 @@
 use axum::{routing::get, Json, Router};
 use serde::Serialize;
 
-const DESCONTO_PROMOCAO_PCT: u32 = 10;
-
 #[derive(Serialize, Clone)]
 struct Produto {
     sku: String,
     nome: String,
-    preco_original_centavos: u32,
     preco_centavos: u32,
-}
-
-fn aplicar_desconto(preco_centavos: u32) -> u32 {
-    preco_centavos * (100 - DESCONTO_PROMOCAO_PCT) / 100
-}
-
-fn produto_em_promocao(sku: &str, nome: &str, preco_original_centavos: u32) -> Produto {
-    Produto {
-        sku: sku.into(),
-        nome: nome.into(),
-        preco_original_centavos,
-        preco_centavos: aplicar_desconto(preco_original_centavos),
-    }
 }
 
 fn catalogo() -> Vec<Produto> {
     vec![
-        produto_em_promocao("CAM-01", "Camiseta", 5990),
-        produto_em_promocao("CAN-02", "Caneca", 3450),
-        produto_em_promocao("BON-03", "Bone", 7900),
-        produto_em_promocao("MOC-04", "Mochila", 12900),
+        Produto {
+            sku: "CAM-01".into(),
+            nome: "Camiseta".into(),
+            preco_centavos: 5990,
+        },
+        Produto {
+            sku: "CAN-02".into(),
+            nome: "Caneca".into(),
+            preco_centavos: 3450,
+        },
+        Produto {
+            sku: "BON-03".into(),
+            nome: "Bone".into(),
+            preco_centavos: 7900,
+        },
+        Produto {
+            sku: "MOC-04".into(),
+            nome: "Mochila".into(),
+            preco_centavos: 12900,
+        },
     ]
 }
 
@@ -62,14 +62,14 @@ fn auto_teste() -> i32 {
     let mut falhas = 0;
     let casos: Vec<CasoTeste<'_>> = vec![
         ("carrinho vazio", vec![], 0),
-        ("uma camiseta com 10% off", vec![("CAM-01".into(), 1)], 5391),
+        ("uma camiseta", vec![("CAM-01".into(), 1)], 5990),
         (
-            "duas canecas e um bone com 10% off",
+            "duas canecas e um bone",
             vec![("CAN-02".into(), 2), ("BON-03".into(), 1)],
-            13320,
+            14800,
         ),
         ("sku inexistente vale zero", vec![("XXX-99".into(), 3)], 0),
-        ("uma mochila com 10% off", vec![("MOC-04".into(), 1)], 11610),
+        ("uma mochila", vec![("MOC-04".into(), 1)], 12900),
     ];
     for (nome, itens, esperado) in casos {
         let obtido = total(&itens);
